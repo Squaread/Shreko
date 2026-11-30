@@ -70,12 +70,8 @@ async def on_message(message):
                 return
             else: return
 
-    if message.author.bot:
-        ctx = await bot.get_context(message)
-        if ctx.valid:
-            await bot.invoke(ctx)
-    else:
-        await bot.process_commands(message)
+    ctx = await bot.get_context(message)
+    if ctx.valid: await bot.invoke(ctx)
 
 async def load_cogs():
     print("[...] Loading cogs")

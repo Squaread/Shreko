@@ -3,6 +3,7 @@ from datetime import time
 from zoneinfo import ZoneInfo
 
 from modules.economy import service as EconomyService
+from modules.items import service as ItemsService
 
 from core.user_data import db
 
@@ -11,6 +12,27 @@ from core import logging as logger
 from config import BANCO_CENTRAL, MONEY_ICON
 
 BRASILIA = ZoneInfo("America/Sao_Paulo")
+
+def CalcInflation():
+    data = db.get_all_data()
+    data = [row for row in data if row[0] != BANCO_CENTRAL]
+    data = sorted(data, key=lambda x: x[1] + x[2] + x[5], reverse=True)
+    total = 0
+    for pos, row in enumerate(data, start=1):
+        t = row[1] + row[2] + row[5]
+        total += t  # money + vault + bank
+
+    average = round(total/pos)
+    old_average = EconomyService.economy.get("total_money_per_capita")
+
+    if old_average == 0: inflation = 1
+    else: inflation = round(average/old_average, 4)
+    EconomyService.economy["inflation"] = inflation
+    EconomyService.economy["total_money_per_capita"] = average
+    EconomyService.save_economy(EconomyService.economy)
+    ItemsService.adjust_items_price(inflation)
+
+    return inflation, average, old_average
 
 # Imposto sobre saldo excedente
 def ImpostoSobreSaldo():
@@ -72,7 +94,8 @@ class Economy_tasks(commands.Cog):
     async def cycle(self):
         try:
             i_PSE, total_collected = ImpostoSobreSaldo()
-            await logger.send_discord(self.bot, "Cycle concluido", f"Finalizado 24h\nPSE: `{i_PSE}` `{MONEY_ICON}{total_collected}`")
+            inflation, average, old_average = CalcInflation()
+            await logger.send_discord(self.bot, "Cycle concluido", f"Finalizado 24h\nPSE: `{i_PSE}` `{MONEY_ICON}{total_collected}`\nInflação: `{(inflation-1)*100}%` | per capita `{MONEY_ICON}{old_average}` -> `{MONEY_ICON}{average}`")
 
         except Exception as e:
                 logger.error(f"Error cycle! {e}")

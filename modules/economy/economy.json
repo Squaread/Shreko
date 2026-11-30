@@ -19,5 +19,7 @@
     "tax_saldo": 0,
     "tax_saldofactor": 0,
     "tax_saldomax": 0,
-    "cgf_tax": 0.25
+    "cgf_tax": 0.25,
+    "total_money_per_capita": 0,
+    "inflation": 1
 }

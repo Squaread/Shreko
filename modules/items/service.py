@@ -100,3 +100,23 @@ def user_unequip_item(user_id):
         set_user_inventory(user_id, user_inventory)
         db.post_user_data("equipment", user_id, None)
         logger.action(f"User unequip item: {user_id}")
+
+def round_price(price):
+    if price < 100:
+        return round(price / 5) * 5
+    elif price < 1000:
+        return round(price / 10) * 10
+    elif price < 10000:
+        return round(price / 100) * 100
+    elif price < 100000:
+        return round(price / 500) * 500
+    else:
+        return round(price / 1000) * 1000
+
+def adjust_items_price(factor):
+    for item_name, item_data in items.items():
+        if item_data.get("price"):
+            new_price = item_data["price"] * factor
+            item_data["price"] = round_price(new_price)
+
+    save_items(items)

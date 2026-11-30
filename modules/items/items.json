@@ -6,7 +6,7 @@
         "damage": 15,
         "agility": 25,
         "accuracy": 80,
-        "price": 200,
+        "price": 210,
         "icon": "<:Taco:1516123640461131816>",
         "lootbox_chance": 100,
         "rarity": "common"
@@ -18,7 +18,7 @@
         "damage": 12,
         "agility": 35,
         "accuracy": 90,
-        "price": 500,
+        "price": 510,
         "icon": "<:Canivete:1516124618954637486>",
         "lootbox_chance": 100,
         "rarity": "common"
@@ -30,7 +30,7 @@
         "damage": 16,
         "agility": 32,
         "accuracy": 92,
-        "price": 1800,
+        "price": 1900,
         "icon": "<:Faca_militar:1515944924074344530>",
         "lootbox_chance": 40,
         "rarity": "rare"
@@ -45,7 +45,7 @@
         "damage": 18,
         "agility": 30,
         "accuracy": 85,
-        "price": 5000,
+        "price": 5100,
         "icon": "<:Glock_17:1515942470846775356>",
         "lootbox_chance": 20,
         "rarity": "epic"
@@ -60,7 +60,7 @@
         "damage": 33,
         "agility": 20,
         "accuracy": 70,
-        "price": 20000,
+        "price": 20500,
         "icon": "<:Desert_Eagle:1515943121949692025>",
         "lootbox_chance": 18,
         "rarity": "epic"
@@ -75,7 +75,7 @@
         "damage": 39,
         "agility": 22,
         "accuracy": 90,
-        "price": 120000,
+        "price": 124000,
         "icon": "<:M4A1:1515943304360104078>",
         "lootbox_chance": 3,
         "rarity": "legendary"
@@ -90,7 +90,7 @@
         "damage": 43,
         "agility": 24,
         "accuracy": 88,
-        "price": 800000,
+        "price": 822000,
         "icon": "<:G36C:1515943906011775028>",
         "lootbox_chance": 2,
         "rarity": "mystic"
@@ -105,7 +105,7 @@
         "damage": 46,
         "agility": 20,
         "accuracy": 92,
-        "price": 2000000,
+        "price": 2055000,
         "icon": "<:SCARL:1515943503463714950>",
         "lootbox_chance": 1,
         "rarity": "mystic"
@@ -136,88 +136,142 @@
     },
     "Curso de matemática": {
         "category": "course",
-        "price": 500,
+        "price": 510,
         "icon": "📐"
     },
     "Curso de economia": {
         "category": "course",
-        "price": 2000,
+        "price": 2100,
         "icon": "💵"
     },
     "Curso de administração": {
         "category": "course",
-        "price": 8000,
+        "price": 8200,
         "icon": "🗂️"
     },
     "Curso de informática": {
         "category": "course",
-        "price": 20000,
+        "price": 20500,
         "icon": "💻"
     },
     "Curso de programação": {
         "category": "course",
-        "price": 80000,
+        "price": 82500,
         "icon": "📟"
     },
     "Curso de engenharia": {
         "category": "course",
-        "price": 120000,
+        "price": 124000,
         "icon": "🛠️"
     },
     "Curso de pilotagem": {
         "category": "course",
-        "price": 300000,
+        "price": 308000,
         "icon": "✈️"
     },
     "Caixa de merda": {
         "category": "lootbox",
         "type": "all",
-        "factor": {"common": 1, "rare": 1, "epic": 1, "legendary": 1, "mystic": 1},
-        "income": {"min_money": 200, "max_money": 2000, "min_xp": 20, "max_xp": 220, "item_gain_quant_factor": 1},
+        "factor": {
+            "common": 1,
+            "rare": 1,
+            "epic": 1,
+            "legendary": 1,
+            "mystic": 1
+        },
+        "income": {
+            "min_money": 200,
+            "max_money": 2000,
+            "min_xp": 20,
+            "max_xp": 220,
+            "item_gain_quant_factor": 1
+        },
         "rarity": "common",
         "lootbox_chance": 50,
-        "price": 2000,
+        "price": 2100,
         "icon": "<:Caixa_de_merda:1531108961015693483>"
     },
     "Caixa de pro": {
         "category": "lootbox",
         "type": "all",
-        "factor": {"common": 0.15, "rare": 1, "epic": 3, "legendary": 2, "mystic": 2},
-        "income": {"min_money": 5000, "max_money": 50000, "min_xp": 500, "max_xp": 2000, "item_gain_quant_factor": 4},
+        "factor": {
+            "common": 0.15,
+            "rare": 1,
+            "epic": 3,
+            "legendary": 2,
+            "mystic": 2
+        },
+        "income": {
+            "min_money": 5000,
+            "max_money": 50000,
+            "min_xp": 500,
+            "max_xp": 2000,
+            "item_gain_quant_factor": 4
+        },
         "rarity": "epic",
         "lootbox_chance": 10,
-        "price": 15000,
+        "price": 15500,
         "icon": "<:Caixa_de_pro:1531109019589017721>"
     },
     "Caixa 67": {
         "category": "lootbox",
         "type": "points",
-        "income": {"min_money": 3000, "max_money": 30000, "min_xp": 2000, "max_xp": 10000, "item_gain_quant_factor": 0},
+        "income": {
+            "min_money": 3000,
+            "max_money": 30000,
+            "min_xp": 2000,
+            "max_xp": 10000,
+            "item_gain_quant_factor": 0
+        },
         "rarity": "epic",
         "lootbox_chance": 10,
-        "price": 10000,
+        "price": 10500,
         "icon": "<:Caixa_67:1531109273625432074>"
     },
     "Caixa gulosa": {
         "category": "lootbox",
         "type": "random",
-        "factor": {"common": 1, "rare": 1, "epic": 1.5, "legendary": 1.2, "mystic": 1},
-        "income": {"min_money": 500, "max_money": 3000, "min_xp": 200, "max_xp": 500, "item_gain_quant_factor": 5},
-        "rarity":"rare",
+        "factor": {
+            "common": 1,
+            "rare": 1,
+            "epic": 1.5,
+            "legendary": 1.2,
+            "mystic": 1
+        },
+        "income": {
+            "min_money": 500,
+            "max_money": 3000,
+            "min_xp": 200,
+            "max_xp": 500,
+            "item_gain_quant_factor": 5
+        },
+        "rarity": "rare",
         "lootbox_chance": 25,
         "price": 2500,
-        "icon":"<:Caixa_gulosa:1531399901664251974>"
+        "icon": "<:Caixa_gulosa:1531399901664251974>"
     },
     "Caixa misteriosa": {
         "category": "lootbox",
         "type": "all",
         "style": "unsafe",
-        "factor": {"common": 0.5, "rare": 0.8, "epic": 1.2, "legendary": 1.2, "mystic": 1},
-        "income": {"min_money": 5, "max_money": 30000, "min_xp": 5, "max_xp": 5000, "item_gain_quant_factor": 4},
-        "rarity":"rare",
+        "factor": {
+            "common": 0.5,
+            "rare": 0.8,
+            "epic": 1.2,
+            "legendary": 1.2,
+            "mystic": 1
+        },
+        "income": {
+            "min_money": 5,
+            "max_money": 30000,
+            "min_xp": 5,
+            "max_xp": 5000,
+            "item_gain_quant_factor": 4
+        },
+        "rarity": "rare",
         "lootbox_chance": 30,
-        "price": 10000,
-        "icon":"<:Caixa_misteriosa:1531447583652712609>"
+        "price": 10500,
+        "icon": "<:Caixa_misteriosa:1531447583652712609>"
     },
     "Vibrador": {
         "category": "random",
@@ -234,7 +288,7 @@
         "use_message": "e dormiu muito bem haha",
         "lootbox_chance": 30,
         "rarity": "rare",
-        "price": 400,
+        "price": 410,
         "icon": "<:Travesseiro_do_Bolsonaro:1531394167157166223>"
     },
     "Travesseiro do Neymar": {
@@ -243,7 +297,7 @@
         "use_message": "e dormiu muito bem haha",
         "lootbox_chance": 20,
         "rarity": "epic",
-        "price": 8000,
+        "price": 8200,
         "icon": "<:Travesseiro_do_Neymar:1531395532411637822>"
     },
     "Minividro": {
@@ -260,7 +314,7 @@
         "type": "vault",
         "lootbox_chance": 30,
         "rarity": "rare",
-        "price": 10000,
+        "price": 10500,
         "icon": "<:Cofre_Upgrader:1531437288368767127>"
     },
     "Taça Gulosa": {

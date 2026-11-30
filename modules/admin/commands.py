@@ -579,6 +579,22 @@ class admin(commands.Cog):
         db.add_missing_columns()
         await ctx.reply("Tabela arrumada")
 
+    @commands.command()
+    async def calcinflation(self, ctx):
+        author = ctx.author
+        if not author.id in AdminService.load_admins().get("owner"): return
+        from modules.economy.tasks import CalcInflation
+        inflation, average, old_average = CalcInflation()
+        await ctx.reply(f"`{(inflation-1)*100:.2f}%`: `{MONEY_ICON}{old_average}` -> `{MONEY_ICON}{average}`")
+
+    @commands.command()
+    async def updatemarket(self, ctx):
+        author = ctx.author
+        if not author.id in AdminService.load_admins().get("owner"): return
+        from modules.investments.tasks import update_market
+        update_market()
+        await ctx.reply("ok")
+    
 # ======================================================================
 async def setup(bot: commands.Bot):
     print("[+] Module admin loaded")

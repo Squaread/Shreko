@@ -1,6 +1,6 @@
 {
     "MERCADO": {
-        "volatility": 0.1
+        "volatility": 0.5
     },
     "Dólar americano": {
         "category": "currency",
@@ -22,9 +22,11 @@
         "category": "currency",
         "type": "real",
         "code": "GBP",
-        "value": 7.384,
-        "last_value": 7.3837,
-        "investors": {}
+        "value": 7.2506,
+        "last_value": 7.384,
+        "investors": {
+            "634908192404668426": 1000
+        }
     },
     "Peso argentino": {
         "category": "currency",
@@ -42,22 +44,20 @@
         "last_value": 46.59,
         "investors": {}
     },
-    "Fifa": {
-        "category": "share",
-        "type": "fake",
-        "code": "FIF4",
-        "value": 0.0,
-        "last_value": 0.0,
-        "default_volatility": 0.5,
+    "Tesouro Nacional": {
+        "category": "bond",
+        "type": "bancocentral",
+        "code": "TEN67",
+        "value": 1.1052,
+        "last_value": 0.9297,
         "investors": {}
     },
-    "Pretobras": {
-        "category": "share",
-        "type": "fake",
-        "code": "PRET0",
-        "value": 0.0,
-        "last_value": 0.0,
-        "default_volatility": 0.2,
+    "Participações CGF": {
+        "category": "bond",
+        "type": "cgf",
+        "code": "CGF67",
+        "value": 1.5,
+        "last_value": 1800000,
         "investors": {}
     },
     "Vitrine Calçados": {

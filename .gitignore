@@ -1,10 +1,12 @@
 # Secrets
 .env
 user_data.db
+cgf_data.db
 
 # Auto-generated
 betting.json
 cooldown.json
+logs.txt
 
 # Python
 __pycache__/

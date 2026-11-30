@@ -33,7 +33,7 @@ class Database:
 
     def create_user(self, user_id: int):
         self.cursor.execute("INSERT OR IGNORE INTO users (user_id, money, vault, equipment, inventory, bank, job, courses, aura, password, vault_tier, blacklist) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (user_id, 1000, 0, "", '{}', 0, "", '[]', 0, "", 1, 0))
+            (user_id, 0, 0, "", '{}', 0, "", '[]', 0, "", 1, 0))
         self.conn.commit()
 
 #------------------------------------------

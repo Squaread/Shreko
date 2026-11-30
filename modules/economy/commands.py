@@ -33,10 +33,9 @@ class economy(commands.Cog):
 
         if user_id == BANCO_CENTRAL: 
             bank = EconomyService.get_user_bank(user_id)
-
             bank_embed = base_embed_template(user,
                 title="Banco Central",
-                description=f"> 🏦 `{MONEY_ICON}{bank}`",
+                description=f"> 🏦 `{MONEY_ICON}{bank}`\n📈 `{(EconomyService.economy.get("inflation")-1)*100:.2f}%`",
                 color=0x7289da)
         
             return await ctx.send(embed=bank_embed)
@@ -49,7 +48,6 @@ class economy(commands.Cog):
             color=0x0c9b57)
         
             return await ctx.send(embed=cgf_embed)
-
         
         if user.bot and not user_id in ON_MESSAGE_BYPASS_EXCEPTIONS_ID: return
 

@@ -122,7 +122,7 @@ class economy(commands.Cog):
 
         if amount > user_money: return await ctx.send("tu nem tem esse valor noob")
         if amount > RULES["max_tigrinho"]: return await ctx.send(f"Aposta máxima permitida: `{MONEY_ICON}{RULES["max_tigrinho"]}`")
-        if amount < RULES["min_tigrinho"]: return await ctx.send(f"Tá duro? Valor mínimo: `{MONEY_ICON}2`")
+        if amount < RULES["min_tigrinho"]: return await ctx.send(f"Tá duro? Valor mínimo: `{MONEY_ICON}{RULES["min_tigrinho"]}`")
         EconomyService.add_user_money(user_id, -amount)
 
         chance = random.randint(1, 100)

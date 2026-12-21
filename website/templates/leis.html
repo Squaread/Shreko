@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shreko - Leis</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .leis-container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .leis-header {
+            margin-bottom: 25px;
+        }
+
+        .leis-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .lei-card {
+            background: var(--card-bg, rgba(128,128,128,0.08));
+            border: 1px solid var(--border-color, rgba(128,128,128,0.2));
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .lei-card h2 {
+            font-size: 19px;
+            margin: 0 0 18px;
+        }
+
+        .lei-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border-color, rgba(128,128,128,0.15));
+        }
+
+        .lei-option:last-child {
+            border-bottom: none;
+        }
+
+        .lei-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .lei-info span {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        .lei-switch {
+            width: 44px;
+            height: 24px;
+            accent-color: #4caf50;
+            cursor: pointer;
+        }
+
+        .lei-number {
+            width: 120px;
+            padding: 9px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color, #888);
+            background: var(--input-bg, transparent);
+            color: inherit;
+            font-size: 14px;
+        }
+
+        .lei-limits {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 12px;
+        }
+
+        .lei-limits label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .lei-save {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 9px;
+            background: #278b50;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .lei-save:hover {
+            background: #206f40;
+        }
+
+        .lei-message {
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            background: rgba(46, 160, 85, 0.15);
+            color: #4caf50;
+        }
+
+        .lei-error {
+            background: rgba(220, 50, 50, 0.15);
+            color: #e57373;
+        }
+
+        @media (max-width: 600px) {
+            .leis-container {
+                padding: 12px;
+            }
+
+            .lei-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{{ url_for('static', filename='img/Shreko.png') }}" alt="Shreko">
+        Shreko
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('conta') }}">Conta</a></li>
+            <li><a href="{{ url_for('cgf') }}">⚽ CGF</a></li>
+            <li><a href="{{ url_for('admin') }}">Admin</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main class="leis-container">
+
+    <div class="leis-header">
+        <h1>Leis</h1>
+        <p>As leis serão aplicadas imediatamente ao salvar.</p>
+    </div>
+
+    {% if message %}
+        <div class="lei-message">{{ message }}</div>
+    {% endif %}
+
+    {% if error %}
+        <div class="lei-message lei-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('leis') }}">
+
+        <!-- TIGRINHO -->
+        <section class="lei-card">
+            <h2>Tigrinho</h2>
+
+            <div class="lei-option">
+                <div class="lei-info">
+                    <strong>Permitir Tigrinho</strong>
+                </div>
+
+                <input class="lei-switch" type="checkbox"
+                       name="tigrinho" {% if rules.tigrinho %}checked{% endif %}>
+            </div>
+
+            <div class="lei-limits">
+                <label>
+                    Aposta mínima
+                    <input class="lei-number" type="number" name="min_tigrinho"
+                           min="1" required value="{{ rules.min_tigrinho }}">
+                </label>
+
+                <label>
+                    Aposta máxima
+                    <input class="lei-number" type="number" name="max_tigrinho"
+                           min="1" required value="{{ rules.max_tigrinho }}">
+                </label>
+            </div>
+        </section>
+
+        <!-- ECONOMIA -->
+        <section class="lei-card">
+            <h2>Investimentos</h2>
+
+            <div class="lei-option">
+                <div class="lei-info">
+                    <strong>Investir</strong>
+                    <span>Permite o uso do comando investir (não afeta títulos).</span>
+                </div>
+                <input class="lei-switch" type="checkbox" name="investir"
+                       {% if rules.investir %}checked{% endif %}>
+            </div>
+
+            <div class="lei-option">
+                <div class="lei-info">
+                    <strong>Negociar</strong>
+                    <span>Permite o uso do comando negociar (não afeta títulos).</span>
+                </div>
+                <input class="lei-switch" type="checkbox" name="negociar"
+                       {% if rules.negociar %}checked{% endif %}>
+            </div>
+
+            <div class="lei-option">
+                <div class="lei-info">
+                    <strong>Títulos do governo</strong>
+                    <span>Emissão e pagamento de títulos públicos.</span>
+                </div>
+                <input class="lei-switch" type="checkbox" name="titulos_do_governo"
+                       {% if rules.titulos_do_governo %}checked{% endif %}>
+            </div>
+        </section>
+
+        <!-- TRANSACOES -->
+        <section class="lei-card">
+            <h2>Economia</h2>
+
+            <div class="lei-option">
+                <div class="lei-info">
+                    <strong>PIX</strong>
+                    <span>Permite o uso do comando pix.</span>
+                </div>
+                <input class="lei-switch" type="checkbox" name="pix"
+                       {% if rules.pix %}checked{% endif %}>
+            </div>
+
+            <div class="lei-option">
+                <div class="lei-info">
+                    <strong>Impostos básicos</strong>
+                    <span>Refere-se somente aos impostos de dep e pix.</span>
+                </div>
+                <input class="lei-switch" type="checkbox" name="impostos"
+                       {% if rules.impostos %}checked{% endif %}>
+            </div>
+
+            <div class="lei-option">
+                <div class="lei-info">
+                    <strong>Mercadorias</strong>
+                    <span>Permite os comandos de compra e venda de itens.</span>
+                </div>
+                <input class="lei-switch" type="checkbox" name="mercadoria"
+                       {% if rules.mercadoria %}checked{% endif %}>
+            </div>
+        </section>
+
+        <button class="lei-save" type="submit">
+            Salvar alterações
+        </button>
+
+    </form>
+</main>
+
+</body>
+</html>

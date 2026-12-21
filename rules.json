@@ -1,0 +1,11 @@
+{
+    "tigrinho": true,
+    "max_tigrinho": 100,
+    "min_tigrinho": 1,
+    "investir": true,
+    "negociar": true,
+    "titulos_do_governo": true,
+    "pix": true,
+    "impostos": true,
+    "mercadoria": true
+}

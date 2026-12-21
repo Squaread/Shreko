@@ -7,6 +7,7 @@ from modules.economy import service as EconomyService
 from modules.items import service as ItemsService
 from modules.jobs import service as JobsService
 
+from core import rules
 from core import logging as logger
 from core.cooldown import check_and_apply_cooldown
 from core.errors import *
@@ -109,6 +110,8 @@ class economy(commands.Cog):
     @commands.hybrid_command(name="tigrinho", description="Aposte dinheiro, faça ;tigrinho pra ver as chances")
     @commands.cooldown(3, 5, commands.BucketType.user)
     async def tigrinho(self, ctx, amount : str = None):
+        RULES = rules.load_rules()
+        if not RULES["tigrinho"]: return await ctx.send("Tigrinho está ilegalizado!!")
         if not amount : return await ctx.send(f"`{BOT_PREFIX}tigrinho <amount>`\n**Chances**: `20% loss total`, `40% 0.5x`, `20% 1.5x`, `15% 2x`, `5% 3x`")
         amount = interpret_input_value(amount)
 
@@ -118,7 +121,8 @@ class economy(commands.Cog):
         user_money = EconomyService.get_user_money(user_id)
 
         if amount > user_money: return await ctx.send("tu nem tem esse valor noob")
-        if amount < 2: return await ctx.send(f"Tá duro? Valor mínimo: `{MONEY_ICON}2`")
+        if amount > RULES["max_tigrinho"]: return await ctx.send(f"Aposta máxima permitida: `{MONEY_ICON}{RULES["max_tigrinho"]}`")
+        if amount < RULES["min_tigrinho"]: return await ctx.send(f"Tá duro? Valor mínimo: `{MONEY_ICON}2`")
         EconomyService.add_user_money(user_id, -amount)
 
         chance = random.randint(1, 100)
@@ -179,6 +183,7 @@ class economy(commands.Cog):
     @commands.hybrid_command(name="pix", description="Mande dinheiro para alguém")
     @commands.cooldown(5, 2, commands.BucketType.user)
     async def pix(self, ctx, receiver: discord.Member, amount):
+        if not rules.load_rules()["pix"]: return await ctx.send("PIX está ilegalizado!!")
         if not receiver or not amount: return await ctx.send(f"`{BOT_PREFIX}pix <@member> <amount>`")
         amount = interpret_input_value(amount)
 
@@ -304,7 +309,6 @@ class economy(commands.Cog):
         EconomyService.user_withdraw_vault(user_id, amount)
 
         await ctx.reply(f"Você pegou `{MONEY_ICON}{amount}` do cofre", mention_author=False)
-
 
 #------------------------------------------
     @commands.hybrid_command(name="definirsenha", description="Defina a senha do seu banco, não conte a ninguém!")

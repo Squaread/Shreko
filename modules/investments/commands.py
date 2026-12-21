@@ -3,9 +3,13 @@ from discord.ext import commands
 import math
 
 from core import logging as logger
+from core import rules
 
 from modules.economy import service as EconomyService
 from modules.investments import service as InvestmentsService
+from modules.investments.tasks import update_market
+
+from utils.helpers import interpret_input_value
 
 from config import BOT_PREFIX, MONEY_ICON, BANCO_CENTRAL, CGF
 
@@ -17,6 +21,7 @@ class investments(commands.Cog):
     @commands.hybrid_command(name="mercado", description="Veja o mercado de investimentos", aliases=["market"])
     @commands.cooldown(1, 5, commands.BucketType.user)
     async def mercado(self, ctx):
+        update_market(all=False)
         market = InvestmentsService.market
 
         currencies = ""
@@ -49,8 +54,13 @@ class investments(commands.Cog):
 #---------------------------------------------------------------
     @commands.hybrid_command(name="investir", description="Faça investimentos")
     @commands.cooldown(1, 5, commands.BucketType.user)
-    async def investir(self, ctx, code: str, amount: int):
-        if amount <= 0: return
+    async def investir(self, ctx, code: str, amount):
+        update_market(all=False)
+        amount = interpret_input_value(amount)
+        if isinstance(amount, int): 
+            if amount <= 0: return
+        else: return await ctx.reply("Nao tem all pois fiquei com preguica é muito complexo botar especificamente aq ops")
+
         user_id = ctx.author.id
         market = InvestmentsService.market
         code = code.upper()
@@ -61,8 +71,12 @@ class investments(commands.Cog):
 
                if item_code.upper() == code:
 
-                    if data.get("category") == "bond": value = 1
-                    else: value = data.get("value")
+                    if data.get("category") == "bond":
+                        if not rules.load_rules()["titulos_do_governo"]: await ctx.send("Os Títulos estão congelados!!")
+                        value = 1
+                    else: 
+                        if not rules.load_rules()["investir"]: await ctx.send("Esta ação está ilegalizada!!") 
+                        value = data.get("value")
                     price = value*amount
                     investors = market[name].get("investors")
  
@@ -94,6 +108,7 @@ class investments(commands.Cog):
     @commands.hybrid_command(name="investimentos", description="Veja seus investimentos")
     @commands.cooldown(1, 5, commands.BucketType.user)
     async def investimentos(self, ctx, user: discord.User = None):
+        update_market(all=False)
         if not user: user = ctx.author
         else: 
             if user.bot == True: return
@@ -117,6 +132,7 @@ class investments(commands.Cog):
                         last_value = math.floor(amount/data.get("value"))
                         total_value += value
                         total_last += last_value
+                        print(data.get("value"))
         
                         if value > last_value: stonks_emoji = "<:Stonks:1532493283748614206>"
                         elif value < last_value: stonks_emoji = "<:NotStonks:1532493350614335611>"
@@ -155,7 +171,13 @@ class investments(commands.Cog):
     @commands.hybrid_command(name="negociar", description="Venda investimentos")
     @commands.cooldown(1, 5, commands.BucketType.user)
     async def negociar(self, ctx, code: str, amount: int):
-         if amount <= 0: return 
+         update_market(all=False)
+         
+         amount = interpret_input_value(amount)
+         if isinstance(amount, int): 
+            if amount <= 0: return
+         else: return await ctx.reply("Nao tem all pois fiquei com preguica é muito complexo botar especificamente aq ops")
+        
          user_id = ctx.author.id
          market = InvestmentsService.market
          code = code.upper()
@@ -166,8 +188,12 @@ class investments(commands.Cog):
          
             if item_code.upper() == code:
                 investors = market[name].get("investors")
-                if data.get("category") == "bond": item_value = 1
-                else: item_value = market[name].get("value")
+                if data.get("category") == "bond":
+                    if not rules.load_rules()["titulos_do_governo"]: await ctx.send("Os Títulos estão congelados!!")
+                    item_value = 1
+                else:
+                    if not rules.load_rules()["negociar"]: await ctx.send("Esta ação está ilegalizada!!") 
+                    item_value = market[name].get("value")
 
                 value = math.floor(item_value*amount)
                 if not investors or not str(user_id) in investors: return await ctx.send(f"Você não tem `{code}`")

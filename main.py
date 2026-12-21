@@ -7,6 +7,7 @@ import re
 from core import logging as logger
 from core import user_data
 from core.user_data import db
+from core import rules
 
 from modules.economy import service as EconomyService
 from modules.items import service as ItemsService
@@ -14,7 +15,7 @@ from modules.jobs import service as JobsService
 from modules.investments import service as InvestmentsService
 from modules.fun import service as FunService
 #====================
-from config import BOT_PREFIX, DISCORD_BOT_TOKEN, SERVERS_ID, ON_MESSAGE_BYPASS_EXCEPTIONS_ID
+from config import BOT_PREFIX, DISCORD_BOT_TOKEN, SERVERS_ID, ON_MESSAGE_BYPASS_EXCEPTIONS_ID, MODO_PUBLICO
 
 logger.system("--- BOT STARTUP ---")
 
@@ -29,6 +30,8 @@ JobsService.jobs = JobsService.load_jobs()
 InvestmentsService.market = InvestmentsService.load_market()
 FunService.wordle = FunService.load_wordle()
 user_data.blacklist.extend(user[0] for user in db.filter_users("blacklist", 1))
+rules.load_rules()
+
 
 @bot.event
 async def on_ready():
@@ -48,13 +51,15 @@ async def on_message(message):
     if not message.author.id in ON_MESSAGE_BYPASS_EXCEPTIONS_ID: 
         if message.author.bot: return
         if message.guild is None: return
-        if not message.guild.id in SERVERS_ID: return
+        if not MODO_PUBLICO: 
+            if not message.guild.id in SERVERS_ID: return
     if message.author.id in user_data.blacklist: return
 
     memory_commands = ["tigrinho", "pix", "sacar", "sac", "depositar", "dep", "trab", "saldo"]
     aura_words = ["67", "siriboy", "skibidi", "cityboy", "resenh", "borabill", "xuxa", "sixseven", "sus", "clube", "slk", "seloko", "42", "41", "amogus", "bigode", "sahur", "epstein", "orelha", "69", "tung", "sigma", "chad", "patapim", "ez", "bandido", "tuff", "gul", "based", "baseado", "yara", "tiki"]
-    if any(re.search(rf"\b{word}\b", message.content.lower()) for word in memory_commands):
-        if ".." in message.content: return await message.channel.send("kkkkkkkkkkkkkkkkkk olha o idiota usando prefixo do dreamteam")
+    if message.guild.id in SERVERS_ID:
+        if any(re.search(rf"\b{word}\b", message.content.lower()) for word in memory_commands):
+            if ".." in message.content: return await message.channel.send("kkkkkkkkkkkkkkkkkk olha o idiota usando prefixo do dreamteam")
     
     if not ";" in message.content: # Caso a mensagem nao tenha o prefixo do bot (significando q n se trata de um comando)
      if str(f"<@"+str(bot.user.id)+">") in message.content:

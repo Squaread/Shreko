@@ -27,7 +27,7 @@ def simulate_value(market, data):
 
     return value
 
-def update_market():
+def update_market(all: bool = True):
     market = InvestmentsService.market
 
     tickers = [
@@ -37,50 +37,52 @@ def update_market():
         "ARSBRL=X",
         "RBLX",
     ]
+    if all:
+        data = yf.download(
+            tickers=tickers,
+            period="1d",
+            interval="1d",
+            group_by="ticker",
+            auto_adjust=True,
+            progress=False,
+        )
+        try:
+            USB_value = round(data["USDBRL=X"]["Close"].iloc[-1], 4)
+            if not math.isnan(USB_value):
+                market["Dólar americano"]["last_value"] = market["Dólar americano"]["value"]
+                market["Dólar americano"]["value"] = USB_value
 
-    data = yf.download(
-        tickers=tickers,
-        period="1d",
-        interval="1d",
-        group_by="ticker",
-        auto_adjust=True,
-        progress=False,
-    )
-    try:
-        USB_value = round(data["USDBRL=X"]["Close"].iloc[-1], 4)
-        if not math.isnan(USB_value):
-            market["Dólar americano"]["last_value"] = market["Dólar americano"]["value"]
-            market["Dólar americano"]["value"] = USB_value
+            EUR_value = round(data["EURBRL=X"]["Close"].iloc[-1], 4)
+            if not math.isnan(EUR_value):
+                market["Euro"]["last_value"] = market["Euro"]["value"]
+                market["Euro"]["value"] = EUR_value
 
-        EUR_value = round(data["EURBRL=X"]["Close"].iloc[-1], 4)
-        if not math.isnan(EUR_value):
-            market["Euro"]["last_value"] = market["Euro"]["value"]
-            market["Euro"]["value"] = EUR_value
+            GBP_value = round(data["GBPBRL=X"]["Close"].iloc[-1], 4)
+            if not math.isnan(GBP_value):
+                market["Libra esterlina"]["last_value"] = market["Libra esterlina"]["value"]
+                market["Libra esterlina"]["value"] = GBP_value
 
-        GBP_value = round(data["GBPBRL=X"]["Close"].iloc[-1], 4)
-        if not math.isnan(GBP_value):
-            market["Libra esterlina"]["last_value"] = market["Libra esterlina"]["value"]
-            market["Libra esterlina"]["value"] = GBP_value
+            ARS_value = round(data["ARSBRL=X"]["Close"].iloc[-1], 4)
+            if not math.isnan(ARS_value):
+                market["Peso argentino"]["last_value"] = market["Peso argentino"]["value"]
+                market["Peso argentino"]["value"] = ARS_value
 
-        ARS_value = round(data["ARSBRL=X"]["Close"].iloc[-1], 4)
-        if not math.isnan(ARS_value):
-            market["Peso argentino"]["last_value"] = market["Peso argentino"]["value"]
-            market["Peso argentino"]["value"] = ARS_value
-
-        RBLX_value = round(data["RBLX"]["Close"].iloc[-1], 4)
-        if not math.isnan(RBLX_value):
-            market["Roblox"]["last_value"] = market["Roblox"]["value"]
-            market["Roblox"]["value"] = RBLX_value
-    except: pass
+            RBLX_value = round(data["RBLX"]["Close"].iloc[-1], 4)
+            if not math.isnan(RBLX_value):
+                market["Roblox"]["last_value"] = market["Roblox"]["value"]
+                market["Roblox"]["value"] = RBLX_value
+        except: pass
     
     for name, data in market.items(): 
         if data.get("type") == "fake": 
             new_value = simulate_value(market["MERCADO"], data)
             market[name]["last_value"] = market[name]["value"]
             market[name]["value"] = new_value
+
         elif data.get("category") == "bond":
             if data.get("code") == "TEN67":
                 inflation = EconomyService.economy.get("inflation")
+                if inflation == market[name]["value"]: continue
                 market[name]["last_value"] = market[name]["value"]
                 market[name]["value"] = inflation
 
@@ -90,6 +92,7 @@ def update_market():
             elif data.get("code") == "CGF67":
                 cgf_value = EconomyService.get_user_bank(CGF)
                 old_cgf_value = market[name]["last_value"]
+                if int(cgf_value) == int(old_cgf_value): continue
                 market[name]["last_value"] = cgf_value
                 try: factor = round(cgf_value/old_cgf_value, 4)
                 except: factor = 1

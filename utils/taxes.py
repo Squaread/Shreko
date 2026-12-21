@@ -1,8 +1,10 @@
 from config import BANCO_CENTRAL, MONEY_ICON
 
 from modules.economy import service as EconomyService
+from core import rules
 
 def pix_tax(user_sender_id: int, user_receiver_id: int, amount: int):
+    if not rules.load_rules()["impostos"]: return 0, ""
     economy = EconomyService.economy
     tax_pix = economy.get("tax_pix")
     tax_minpix = economy.get("tax_minpix")
@@ -18,6 +20,7 @@ def pix_tax(user_sender_id: int, user_receiver_id: int, amount: int):
     return tax, tax_msg
 
 def dep_tax(user_id:int, amount:int):
+    if not rules.load_rules()["impostos"]: return 0, ""
     economy = EconomyService.economy
     tax_dep = economy.get("tax_dep")
     tax_mindep = economy.get("tax_mindep")
@@ -33,6 +36,7 @@ def dep_tax(user_id:int, amount:int):
     return tax, tax_msg
 
 def item_tax(user_id: int, amount: int):
+    #if not rules.load_rules()["impostos"]: return 0
     economy = EconomyService.economy
     tax_item = economy.get("tax_item")
     tax_minitem = economy.get("tax_minitem")
@@ -46,6 +50,7 @@ def item_tax(user_id: int, amount: int):
     return tax
 
 def rent_tax(user_id: int, amount: int):
+    #if not rules.load_rules()["impostos"]: return 0, ""
     economy = EconomyService.economy
     tax_rent = economy.get("tax_rent")
     tax_minrent = economy.get("tax_minrent")

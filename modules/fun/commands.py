@@ -10,6 +10,8 @@ from modules.items import service as ItemsService
 
 from utils.combat import combat
 
+from config import ON_MESSAGE_BYPASS_EXCEPTIONS_ID
+
 class DuelInviteView(discord.ui.View):
     def __init__(self, invited_user):
         super().__init__(timeout=60)
@@ -271,9 +273,10 @@ class fun(commands.Cog):
 
 #------------------------------------------
     @commands.command(name="randomban")
-    @commands.has_permissions(administrator=True)
     @commands.cooldown(1, 5, commands.BucketType.user)
     async def randomban(self, ctx):
+      if not ctx.author.guild_permissions.administrator and not ctx.author.id in ON_MESSAGE_BYPASS_EXCEPTIONS_ID: return
+
       members = [m for m in ctx.guild.members
         if not m.bot
         #and m != ctx.guild.owner

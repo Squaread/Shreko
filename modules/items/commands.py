@@ -9,6 +9,7 @@ from modules.items import lootbox
 from modules.jobs import service as JobsService
 
 from core import logging as logger
+from core import rules
 
 from utils import taxes
 
@@ -49,6 +50,7 @@ class items(commands.Cog):
     @commands.hybrid_command(name="comprar", description="Compre itens [item_name quant, ex: glock 17 2]")
     @commands.cooldown(1, 5, commands.BucketType.user)
     async def comprar(self, ctx, *, item_nq: str):
+        if not rules.load_rules()["mercadoria"]: return await ctx.send("Qualquer tipo de compra/venda se tornou ilegal!!")
         parts = item_nq.rsplit(" ", 1)
         query_item = parts[0].lower()
         quant = int(parts[1]) if len(parts) == 2 and parts[1].isdigit() else 1
@@ -109,9 +111,11 @@ class items(commands.Cog):
     @commands.hybrid_command(name="vender", description="Venda seus itens")
     @commands.cooldown(1, 5, commands.BucketType.user)
     async def vender(self, ctx, *, item_nq: str):
+        if not rules.load_rules()["mercadoria"]: return await ctx.send("Qualquer tipo de compra/venda se tornou ilegal!!")
         parts = item_nq.rsplit(" ", 1)
         query_item = parts[0].lower()
         quant = int(parts[1]) if len(parts) == 2 and parts[1].isdigit() else 1
+        item_name = None
 
         if quant <= 0: return await ctx.reply("morre")
 
@@ -121,7 +125,11 @@ class items(commands.Cog):
         economy = EconomyService.economy
 
         # Procurar item no inventario
-        item_name = next((name for name in inventory if query_item == name.lower() or query_item in name.lower().split()), None)
+        for name in inventory:
+            if item_nq.lower() == name.lower(): # tentativa de busca 1
+                item_name=name
+                break
+        if not item_name: item_name = next((name for name in inventory if query_item == name.lower() or query_item in name.lower().split()), None) # tentativa de busca 2
 
         if not item_name:
             return await ctx.reply(f"`{query_item}` não encontrado no inventário `{BOT_PREFIX}vender <item_name> <quant(opcional)>`")
@@ -169,6 +177,7 @@ class items(commands.Cog):
         parts = item_nq.rsplit(" ", 1)
         query_item = parts[0].lower()
         quant = int(parts[1]) if len(parts) == 2 and parts[1].isdigit() else 1
+        item_name = None
 
         giver_id = ctx.author.id
         receiver_id = member.id
@@ -182,7 +191,12 @@ class items(commands.Cog):
         # Procurar item no inventario
         inventory = ItemsService.get_user_inventory(giver_id)
 
-        item_name = next((name for name in inventory if query_item == name.lower() or query_item in name.lower().split()), None)
+        # Procurar item no inventario
+        for name in inventory:
+            if item_nq.lower() == name.lower(): # tentativa de busca 1
+                item_name=name
+                break
+        if not item_name: item_name = next((name for name in inventory if query_item == name.lower() or query_item in name.lower().split()), None) # tentativa de busca 2
 
         if not item_name:
             return await ctx.reply(f"`{query_item}` não encontrado no seu inventário...")

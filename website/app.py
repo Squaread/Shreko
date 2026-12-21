@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from core.cgf_data import db as cgf_db
 from core.cgf_data import calc_match
+from core import rules
 from core import logging as logger
 from modules.admin import service as AdminService
 from modules.economy import service as EconomyService
@@ -42,6 +43,7 @@ REDIRECT_URI = "http://127.0.0.1:5000/callback"
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 ECONOMY_PATH = ROOT_DIR / "modules/economy/economy.json"
+RULES_PATH = ROOT_DIR / "rules.json"
 
 # ECONOMIA Campos permitidos em cada categoria
 ECONOMY_GROUPS = {
@@ -358,6 +360,67 @@ def economia():
     with open(ECONOMY_PATH, "r", encoding="utf-8") as f:
         economy_data = json.load(f)
     return render_template("economia.html", economy=economy_data)
+
+@app.route("/admin/leis", methods=["GET", "POST"])
+def leis():
+    if not check_perm_moderation():
+        return "GET OUT", 403
+
+    user = session.get("user")
+    logger.admin(f"WEBSITE {user['id']} entrou na pagina de leis")
+    rules_data = rules.load_rules()
+
+    if request.method == "POST":
+        try:
+            new_rules = {
+                "tigrinho": "tigrinho" in request.form,
+                "max_tigrinho": int(request.form["max_tigrinho"]),
+                "min_tigrinho": int(request.form["min_tigrinho"]),
+                "investir": "investir" in request.form,
+                "negociar": "negociar" in request.form,
+                "titulos_do_governo": "titulos_do_governo" in request.form,
+                "pix": "pix" in request.form,
+                "impostos": "impostos" in request.form,
+                "mercadoria": "mercadoria" in request.form
+            }
+
+            if new_rules["min_tigrinho"] < 1:
+                raise ValueError("A aposta mínima deve ser pelo menos 1.")
+
+            if new_rules["max_tigrinho"] < 1:
+                raise ValueError("A aposta máxima deve ser pelo menos 1.")
+
+            if new_rules["min_tigrinho"] > new_rules["max_tigrinho"]:
+                raise ValueError("A aposta mínima não pode ser maior que a máxima.")
+
+            # Salvar atomicamente
+            temp_path = str(RULES_PATH) + ".tmp"
+
+            with open(temp_path, "w", encoding="utf-8") as f:
+                json.dump(new_rules, f, indent=4, ensure_ascii=False)
+
+            os.replace(temp_path, RULES_PATH)
+
+            rules_data = new_rules
+
+            logger.admin(
+                f"WEBSITE {user['id']} alterou as leis"
+            )
+
+            return render_template(
+                "leis.html",
+                rules=rules_data,
+                message="Leis atualizadas com sucesso!"
+            )
+
+        except (ValueError, KeyError) as e:
+            return render_template(
+                "leis.html",
+                rules=rules_data,
+                error=str(e)
+            )
+
+    return render_template("leis.html", rules=rules_data)
 
 @app.route("/economia/salvar", methods=["POST"])
 def salvar_economia():

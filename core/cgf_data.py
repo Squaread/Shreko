@@ -331,7 +331,7 @@ def calc_match(team_1: int, team_2: int, stadium_id: int, match_type: str, ticke
 
     # Despesas operacionais
     expenses_factor = random.uniform(0.30, 0.60)
-    expenses = int((revenue * expenses_factor) + stadium_capacity*0.8)
+    expenses = int((revenue * expenses_factor) + (stadium_capacity*random.uniform(1.25, 1.50)))
 
     # Lucro líquido
     profit = revenue - expenses - tax_value
@@ -382,26 +382,30 @@ def calc_match(team_1: int, team_2: int, stadium_id: int, match_type: str, ticke
         draws = statistics.get("draws", 0)
         defeats = statistics.get("defeats", 0)
         goals = statistics.get("goals", 0)
+        goals_conceded = statistics.get("goals_conceded", 0)
 
         matches_played = victories + draws + defeats
 
         if matches_played == 0:
             return 0
 
-        # Aproveitamento: vitória = 3, empate = 1, derrota = 0
+        # Aproveitamento
         points = victories * 3 + draws
         max_points = matches_played * 3
-
         performance = points / max_points
 
-        # Converte aproveitamento para escala de -100 a 100
-        popularity = (performance * 200) - 100
+        # Escala de -100 a 100
+        base_popularity = (performance * 200) - 100
 
-        # Bônus por gols marcados
-        goals_per_match = goals / matches_played
-        goals_bonus = min(15, goals_per_match * 2)
+        # Bônus por saldo de gols
+        goal_difference = goals - goals_conceded
+        goal_bonus = (goal_difference / matches_played) * 3
+        goal_bonus = max(-15, min(15, goal_bonus))
 
-        popularity += goals_bonus
+        # Estabilidade: quanto mais partidas, maior a influência
+        stability = matches_played / (matches_played + 10)
+
+        popularity = (base_popularity + goal_bonus) * stability
 
         return round(max(-100, min(100, popularity)))
 

@@ -1,6 +1,8 @@
 import hashlib
 import unicodedata
 
+from core.errors import *
+
 def encrypt(data):
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
@@ -9,10 +11,16 @@ def interpret_input_value(value):
     if value == "all":
         return "all"
 
-    if value.endswith("k"):
+    elif value.endswith("k"):
         return int(float(value[:-1]) * 1000)
 
-    return int(value)
+    else:
+        try:
+            int(value)
+            return int(value)
+        except:
+            raise CommandNotValidArgument
+
 
 def count_vowels(text: str):
     text = unicodedata.normalize('NFD', text).encode('ascii', 'ignore').decode('utf-8').lower()
